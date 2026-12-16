@@ -1,4 +1,4 @@
-> Actualización de contacto. Consulta RESEND.md para configurar el formulario de correo y PUBLICAR.md para el despliegue.
+> Actualización de contacto. Consulta GMAIL.md para configurar el formulario de correo y PUBLICAR.md para el despliegue.
 
 # Tony Alvarado — sitio React actualizado
 

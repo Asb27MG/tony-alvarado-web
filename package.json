@@ -10,6 +10,7 @@
     "start": "vite"
   },
   "dependencies": {
+    "nodemailer": "^10.6.7",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

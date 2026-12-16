@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer'
 import { createHash } from 'node:crypto'
 
 const limits = new Map()
@@ -29,17 +30,27 @@ async function readData(req) {
 function layout(title, body) {
   return '<div style="background:#fbf9f4;padding:28px;color:#302921;font:16px/1.6 Georgia,serif;max-width:620px;margin:auto;border-top:3px solid #c6a43d"><div style="color:#856519;letter-spacing:3px;font-size:13px">TONY ALVARADO</div><h2>' + title + '</h2>' + body + '</div>'
 }
-async function send(key, id, message) {
-  const response = await fetch('https://api.resend.com/emails', {
-    method:'POST', signal:AbortSignal.timeout(8000),
-    headers:{Authorization:'Bearer ' + key, 'Content-Type':'application/json','Idempotency-Key':id},
-    body:JSON.stringify(message)
+// Evita duplicados breves dentro de una misma instancia.
+const pending = new Map()
+async function deliver(sender, pass, id, message) {
+  if (pending.has(id)) return pending.get(id)
+  const smtp = nodemailer.createTransport({
+    host: 'smtp.gmail.com', port: 465, secure: true,
+    auth: { user: sender, pass },
+    connectionTimeout: 6000, greetingTimeout: 5000, socketTimeout: 9000,
+    disableFileAccess: true, disableUrlAccess: true
   })
-  if (!response.ok) {
-    console.warn('Resend HTTP', response.status)
-    return false
+  const task = smtp.sendMail(message).then(info => {
+    if (!info.accepted?.length) throw new Error('Not accepted')
+  })
+  pending.set(id, task)
+  try {
+    await task
+    setTimeout(() => pending.delete(id), 60000).unref()
+  } catch (err) {
+    pending.delete(id)
+    throw err
   }
-  return Boolean((await response.json()).id)
 }
 
 export async function contact(req, res, env) {
@@ -67,32 +78,28 @@ export async function contact(req, res, env) {
   const {nombre,email,tipo,telefono,ciudad,fecha,detalle} = values
   if (nombre.length<2 || !address.test(email) || !types.includes(tipo) || (telefono && !/^[+0-9(). -]{5,32}$/.test(telefono))) return reply(400,'Revisa tu nombre, correo, teléfono y tipo de presentación.')
   if (fecha && (!/^\d{4}-\d\d-\d\d$/.test(fecha) || !Number.isFinite(Date.parse(fecha)) || new Date(fecha).toISOString().slice(0,10)!==fecha)) return reply(400,'Revisa la fecha estimada.')
-  const key = env.RESEND_API_KEY?.trim()
-  const sender = env.RESEND_FROM?.trim()
-  const target = env.CONTACT_TO?.trim() || 'arpatony@gmail.com'
-  if (!key || !address.test(sender || '') || !address.test(target)) return reply(503,'El correo aún no está disponible. Puedes enviar tu consulta por WhatsApp.')
+  const key = env.GMAIL_APP_PASSWORD?.replace(/\s/g, '')
+  const sender = env.GMAIL_USER?.trim()
+  const target = !env.VERCEL && env.CONTACT_TEST_TO !== undefined
+    ? env.CONTACT_TEST_TO.trim()
+    : 'arpatony@gmail.com'
+  if (key?.length !== 16 || !address.test(sender || '') || !address.test(target)) return reply(503,'El correo aún no está disponible. Puedes enviar tu consulta por WhatsApp.')
   const ip = env.VERCEL ? String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0] : req.socket?.remoteAddress
   if (limited(ip || 'local')) return reply(429,'Espera unos minutos antes de intentarlo otra vez.')
   const when = fecha ? fecha.split('-').reverse().join('/') : 'Por coordinar'
   const fields = [['Nombre',nombre],['Correo',email],['Teléfono',telefono],['Ciudad y país',ciudad],['Presentación',tipo],['Fecha estimada',when],['Detalles',detalle]].filter(([,v])=>v)
-  const from = 'Tony Alvarado <' + sender + '>'
+  const from = 'Web de Tony Alvarado <' + sender + '>'
   const hash = createHash('sha256').update(JSON.stringify([from,target,values,Math.floor(Date.now()/600000)])).digest('hex')
   const notification = {
-    from, to:[target], reply_to:email, subject:'Consulta de contratación · ' + tipo + ' · ' + when,
+    from, to:[target], replyTo:email, subject:'Consulta de contratación · ' + tipo + ' · ' + when,
     text:fields.map(([k,v])=>k+': '+v).join('\n'),
     html:layout('Nueva consulta de contratación',fields.map(([k,v])=>'<p style="border-bottom:1px solid #e6dfd2;padding-bottom:10px"><b>'+k+'</b><br>'+escape(v).replaceAll('\n','<br>')+'</p>').join(''))
   }
   try {
-    if (!await send(key,'consulta-'+hash,notification)) return reply(502,'No se pudo enviar el correo. Inténtalo de nuevo o usa WhatsApp.')
-  } catch {
-    return reply(504,'No pudimos confirmar el envío. Puedes volver a intentarlo o usar WhatsApp.')
-  }
-  if (env.RESEND_CONFIRMATION === 'true' && !sender.toLowerCase().endsWith('@resend.dev') && email.toLowerCase()!==target.toLowerCase()) {
-    const text = 'Gracias por escribirme. Recibí tu consulta y te responderé en cuanto pueda. Esta confirmación no reserva una fecha.'
-    try {
-      const ok = await send(key,'confirmacion-'+hash,{from,to:[email],reply_to:target,subject:'Tony Alvarado · Consulta recibida',text,html:layout('Gracias por tu interés', '<p>'+text+'</p>')})
-      if (!ok) console.warn('Confirmación no aceptada')
-    } catch { console.warn('Confirmación sin respuesta') }
+    await deliver(sender, key, hash, notification)
+  } catch (err) {
+    console.warn('Contacto SMTP', err?.code || 'No aceptado')
+    return reply(502,'No se pudo enviar el correo. Inténtalo de nuevo o usa WhatsApp.')
   }
   return reply(200,'¡Gracias por escribirme! Tu consulta se ha enviado. Te responderé al correo indicado.')
 }
