@@ -31,9 +31,9 @@ function AnimatedStat({ value, prefix, suffix, label }: { value: number; prefix:
   }, [started, value])
 
   return (
-    <div ref={ref} className="border-l border-gold/45 pl-3 first:border-l-0 first:pl-0 sm:pl-4">
+    <div ref={ref} className="border-l border-gold/45 pl-3 max-sm:odd:border-l-0 max-sm:odd:pl-0 sm:max-2xl:[&:nth-child(4)]:border-l-0 sm:max-2xl:[&:nth-child(4)]:pl-0 sm:first:border-l-0 sm:first:pl-0">
       <strong className="block font-serif text-2xl font-medium text-gold-dark sm:text-3xl">{prefix}{display}{suffix}</strong>
-      <span className="mt-1 block text-[8px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</span>
+      <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.04em] wrap-anywhere text-muted">{label}</span>
     </div>
   )
 }
@@ -58,7 +58,7 @@ export function Biography() {
               <p key={paragraph} className="mb-5 text-sm leading-8 text-[#5f5a52]">{paragraph}</p>
             ))}
             <p className="mb-8 border-l-2 border-gold pl-4 font-serif text-xl italic leading-7 text-gold-dark">“{siteData.artist.quote}”</p>
-            <div className="grid grid-cols-3 gap-3 border-t border-line pt-7 sm:gap-5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 border-t border-line pt-6 sm:grid-cols-3 2xl:grid-cols-5">
               {siteData.stats.map((stat) => <AnimatedStat key={stat.label} {...stat} />)}
             </div>
             <a href="#trayectoria" className="mt-8 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.09em] text-gold-dark transition hover:gap-4">Conocer mi trayectoria <span aria-hidden="true">↓</span></a>

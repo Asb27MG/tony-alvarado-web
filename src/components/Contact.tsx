@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { siteData } from '../data/site'
 import { Reveal } from './Reveal'
@@ -28,7 +29,7 @@ export function Contact() {
     } else {
       window.location.href = url
     }
-    setStatus('Se preparó tu consulta. Confirmá el envío del mensaje en WhatsApp para completar la solicitud.')
+    setStatus('Se preparó tu consulta. Confirma el envío del mensaje en WhatsApp para completar la solicitud.')
   }
 
   return (
@@ -36,28 +37,28 @@ export function Contact() {
       <Reveal className="pt-5">
         <p className="text-[10px] font-semibold uppercase tracking-[0.19em] text-gold-dark">Contrataciones</p>
         <h2 className="mt-3 font-serif text-4xl font-medium leading-tight text-ink sm:text-5xl">Hagamos Música Juntos</h2>
-        <p className="mt-5 max-w-xl text-sm leading-7 text-muted">Estoy disponible para bodas, ceremonias, eventos privados y corporativos, conciertos, producciones y colaboraciones especiales. Contame sobre tu idea.</p>
+        <p className="mt-5 max-w-xl text-sm leading-7 text-muted">Estoy disponible para bodas, ceremonias, eventos privados y corporativos, conciertos, producciones y colaboraciones especiales. Cuéntame sobre tu idea.</p>
 
         <div className="mt-9 grid gap-4">
           <a href={`mailto:${siteData.contact.email}`} className="group grid grid-cols-[42px_1fr] items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark">✉</span>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark"><Icon name="mail" /></span>
             <p className="m-0"><b className="block font-serif text-lg font-medium text-ink">Correo</b><small className="block text-[10px] text-muted group-hover:text-gold-dark">{siteData.contact.email}</small></p>
           </a>
           <a href={`https://wa.me/${siteData.contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[42px_1fr] items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark">☎</span>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark"><Icon name="phone" /></span>
             <p className="m-0"><b className="block font-serif text-lg font-medium text-ink">WhatsApp / Teléfono</b><small className="block text-[10px] text-muted group-hover:text-gold-dark">{siteData.contact.phone}</small></p>
           </a>
           <div className="grid grid-cols-[42px_1fr] items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark">⌖</span>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4e9c9] text-gold-dark"><Icon name="pin" /></span>
             <p className="m-0"><b className="block font-serif text-lg font-medium text-ink">Base artística</b><small className="block text-[10px] text-muted">{siteData.contact.location}</small></p>
           </div>
         </div>
 
         <div className="mt-10 border-t border-line pt-7">
           <p className="text-[10px] font-semibold uppercase tracking-[0.19em] text-gold-dark">Redes sociales y música</p>
-          <h3 className="mt-2 font-serif text-2xl font-medium text-ink">Seguime y escuchá mi música</h3>
-          <p className="mt-2 text-xs leading-6 text-muted">Encontrá mis novedades, videos y producciones en estas plataformas.</p>
-          <div className="mt-5 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+          <h3 className="mt-2 font-serif text-2xl font-medium text-ink">Sígueme y escucha mi música</h3>
+          <p className="mt-2 text-xs leading-6 text-muted">Encuentra mis novedades, videos y producciones en estas plataformas.</p>
+          <div className="mt-5 grid grid-cols-1 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,195px),1fr))]">
             {siteData.socials.filter((social) => social.featured).map((social) => (
               <a
                 key={social.label}
@@ -72,8 +73,8 @@ export function Contact() {
                   <SocialIcon name={social.icon} className="h-5 w-5 object-contain" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold text-ink">{social.label}</span>
-                  <span className="mt-0.5 block truncate text-[9px] text-muted">{social.handle}</span>
+                  <span className="block wrap-anywhere text-xs font-semibold text-ink">{social.label}</span>
+                  <span className="mt-0.5 block wrap-anywhere text-[9px] text-muted">{social.handle}</span>
                 </span>
                 <span className="shrink-0 text-xs text-gold-dark" aria-hidden="true">↗</span>
               </a>
@@ -83,8 +84,8 @@ export function Contact() {
       </Reveal>
 
       <Reveal delay={120}>
-        <form onSubmit={handleSubmit} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
-          <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+        <form method="post" onSubmit={handleSubmit} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
+          <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <Field label="Nombre completo"><input type="text" name="nombre" placeholder="Tu nombre" autoComplete="name" required className="field-control" /></Field>
             <Field label="Email de contacto"><input type="email" name="email" placeholder="nombre@correo.com" autoComplete="email" required className="field-control" /></Field>
             <Field label="Tipo de presentación">
@@ -94,7 +95,7 @@ export function Contact() {
             </Field>
             <Field label="Fecha estimada"><input type="date" name="fecha" className="field-control" /></Field>
           </div>
-          <Field label="Detalles de la contratación"><textarea name="detalle" rows={5} placeholder="Contame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" /></Field>
+          <Field label="Detalles de la contratación"><textarea name="detalle" rows={5} placeholder="Cuéntame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" /></Field>
           <button type="submit" className="mt-1 w-full border border-gold bg-gold px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:bg-transparent">Enviar consulta por WhatsApp ↗</button>
           <p className="mt-3 min-h-6 text-[10px] leading-5 text-muted">Se abrirá WhatsApp con tu mensaje preparado. El envío se confirma allí.</p>
           <p className="min-h-6 text-[10px] leading-5 text-gold-dark" role="status" aria-live="polite">{status}</p>

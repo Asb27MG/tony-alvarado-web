@@ -1,7 +1,6 @@
 /** Contenido de la web basado en la historia facilitada por el artista. */
 export type RepertoireItem = {
   id: 'tradicion' | 'eventos' | 'produccion'
-  icon: string
   title: string
   description: string
   detail: string
@@ -42,6 +41,8 @@ export const siteData = {
     { value: 1982, prefix: '', suffix: '', label: 'Primeros festivales' },
     { value: 1992, prefix: '', suffix: '', label: 'Nueva Generación' },
     { value: 2016, prefix: '', suffix: '', label: 'Nueva etapa en Miami' },
+    { value: 2024, prefix: '', suffix: '', label: 'Embajador Mundial del Arpa' },
+    { value: 2026, prefix: '', suffix: '', label: 'Escenarios internacionales' },
   ],
   story: [
     {
@@ -94,6 +95,25 @@ export const siteData = {
       ],
     },
     {
+      period: '2026 · Encuentro de culturas',
+      title: 'Cuando el arpa trasciende fronteras',
+      paragraphs: [
+        'En 2026 tuve el privilegio de participar como arpista junto al reconocido cantante y compositor haitiano Arly Larivière, líder de la agrupación Nu Look, en su espectáculo internacional Konpa En Symphony.',
+        'Formé parte de dos importantes presentaciones en Estados Unidos: el 9 de mayo en el Hard Rock Live de Universal Orlando y el 25 de septiembre en el Kaseya Center de Miami, escenario elegido para el cierre de esta propuesta musical en Estados Unidos.',
+        'Esta experiencia me permitió llevar el sonido del arpa venezolana a un encuentro entre la tradición musical haitiana y las sonoridades de una orquesta sinfónica.',
+        'Siempre he creído que nuestra música tiene la capacidad de dialogar con otras culturas, descubrir nuevas sonoridades y trascender fronteras sin perder la esencia de nuestras raíces.',
+      ],
+    },
+    {
+      period: '2026 · Gira USA',
+      title: 'Compartiendo el sentimiento llanero',
+      paragraphs: [
+        'En 2026 formé parte, como arpista, de la gira por Estados Unidos del maestro Reynaldo Armas, conocido como «El Cardenal Sabanero», acompañándolo en sus presentaciones en el estado de Florida.',
+        'Compartir escenario con uno de los grandes referentes de nuestra música llanera representa un capítulo especial en mi trayectoria artística.',
+        'Cada presentación es una oportunidad para mantener vivas nuestras tradiciones y acercar a quienes están lejos de Venezuela a sus recuerdos, sus raíces y el sentimiento de nuestra tierra.',
+      ],
+    },
+    {
       period: 'Cada ocasión',
       title: 'Música para acompañar momentos importantes',
       paragraphs: [
@@ -113,7 +133,6 @@ export const siteData = {
   repertoire: [
     {
       id: 'tradicion',
-      icon: '♫',
       title: 'Raíces Venezolanas',
       description: 'La fuerza del llano, sus golpes, tonadas y melodías, con respeto por la tradición y un sello propio.',
       detail: 'Mi interpretación nace de la música tradicional venezolana y de los maestros que inspiraron mi camino. Cada presentación es una oportunidad para compartir nuestras raíces.',
@@ -121,7 +140,6 @@ export const siteData = {
     },
     {
       id: 'eventos',
-      icon: '◉',
       title: 'Momentos Especiales',
       description: 'Un repertorio elegido para cada boda, ceremonia, recepción, celebración o encuentro corporativo.',
       detail: 'Cada ocasión tiene su energía. La selección musical se conversa y adapta al ambiente, al formato de presentación y a los momentos más importantes del evento.',
@@ -129,7 +147,6 @@ export const siteData = {
     },
     {
       id: 'produccion',
-      icon: '☆',
       title: 'Arreglos y Nuevos Sonidos',
       description: 'Exploraciones musicales, propuestas como solista y colaboraciones que llevan el arpa a otros géneros.',
       detail: 'Como arreglista y productor exploro nuevas posibilidades para el arpa sin perder su identidad. Mi trabajo comprende grabaciones, colaboraciones y música audiovisual.',
@@ -142,14 +159,18 @@ export const siteData = {
     { number: '03', category: 'ESCENARIOS', title: 'Conciertos y proyectos musicales', place: 'Recitales, festivales, grabaciones y colaboraciones', time: 'Fechas por coordinar', action: 'Contratar' },
   ] satisfies EventItem[],
   productions: [
-    { title: 'Clásicos en Tres Tiempos', category: 'Producción como solista' },
-    { title: 'Arpeggios', category: 'Producción como solista' },
-    { title: 'Garceros de Soledad', category: 'Sencillo como solista' },
-    { title: 'De Alma, Corazón y Cuerpo', category: 'Producción con Miguelito Díaz' },
-    { title: 'Venezuela, Gaita y Llano', category: 'Proyecto con Miguelito Díaz, Neguito Borjas y Gran Coquivacoa' },
-    { title: 'Ofrenda al Llano', category: 'Producción de Magno Meza' },
-    { title: 'Mis Raíces', category: 'Producción de Fabiola Bocaney' },
-    { title: 'Always on My Mind', category: 'Producción de Silverio Lozada' },
+    { title: 'Mi producción discográfica', works: ['Clásicos en Tres Tiempos'] },
+    { title: 'Otras obras y proyectos musicales', works: ['Arpeggios', 'Garceros de Soledad'] },
+    {
+      title: 'Colaboraciones y producciones musicales',
+      works: [
+        'De Alma, Corazón y Cuerpo – Miguelito Díaz',
+        'Venezuela, Gaita y Llano – Miguelito Díaz, Neguito Borjas y Gran Coquivacoa',
+        'Ofrenda al Llano – Magno Meza',
+        'Mis Raíces – Fabiola Bocaney',
+        'Always on My Mind – Silverio Lozada',
+      ],
+    },
   ],
   highlights: [
     { year: '2006', title: 'Festival El Silbón', description: 'Primer lugar como Mejor Conjunto y Mejor Arpista en el Festival Internacional de Música Llanera El Silbón.' },

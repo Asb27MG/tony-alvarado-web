@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useState } from 'react'
 import type { RepertoireItem } from '../data/site'
 import { siteData } from '../data/site'
@@ -20,7 +21,7 @@ export function Repertoire() {
         {siteData.repertoire.map((item, index) => (
           <Reveal key={item.id} delay={index * 110}>
             <article className="group flex min-h-[280px] h-full flex-col border border-[#e4d8c4] bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-[0_16px_40px_rgba(54,42,20,0.08)]">
-              <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f5ecd6] font-serif text-xl text-gold-dark transition group-hover:bg-gold group-hover:text-ink">{item.icon}</div>
+              <div className="grid h-11 w-11 place-items-center rounded-full bg-[#f5ecd6] font-serif text-xl text-gold-dark transition group-hover:bg-gold group-hover:text-ink"><Icon name={item.id} /></div>
               <h3 className="mt-7 font-serif text-2xl font-medium text-ink">{item.title}</h3>
               <p className="mt-3 flex-1 text-xs leading-6 text-muted">{item.description}</p>
               <button type="button" onClick={() => setSelected(item)} className="mt-7 inline-flex items-center gap-2 self-start text-[10px] font-semibold uppercase tracking-[0.08em] text-gold-dark transition group-hover:gap-3">

@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { useEffect, useRef, useState } from 'react'
 import { HeroMusic } from './HeroMusic'
 import { CircularSoundVisualizer } from './CircularSoundVisualizer'
@@ -41,11 +42,11 @@ export function Hero() {
       <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-gold/8 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 bottom-10 h-[30rem] w-[30rem] rounded-full bg-[#ead9a1]/18 blur-3xl" />
 
-      <Reveal className="relative z-10 mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
+      <Reveal className="hero-copy relative z-10 mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
         <p className="text-[10px] font-semibold uppercase tracking-[0.19em] text-gold-dark">Arpista · productor · docente venezolano</p>
-        <img src="/assets/images/logo-tony-alvarado.png" alt="Tony Alvarado" className="mx-auto mt-5 h-24 w-[290px] object-contain object-center lg:mx-0 lg:object-left" />
+        <Logo className="mx-auto mt-5 h-24 w-[290px] object-contain object-center lg:mx-0 lg:object-left" />
         <h1 className="mt-4 max-w-3xl font-serif text-[clamp(2.7rem,5.3vw,5.5rem)] font-medium leading-[0.98] tracking-[-0.035em] text-ink">
-          {siteData.artist.tagline}
+          <span className="sr-only">Tony Alvarado, arpista venezolano en Miami. </span><span>{siteData.artist.tagline.split(" ").slice(0, 2).join(" ")}</span>{" "}<em>{siteData.artist.tagline.split(" ").slice(2).join(" ")}</em>
         </h1>
         <p className="mx-auto mt-7 max-w-xl text-sm leading-7 text-muted lg:mx-0">
           {siteData.artist.shortDescription}
@@ -61,7 +62,7 @@ export function Hero() {
         <p className="mt-4 text-[10px] leading-5 text-muted">De Venezuela a Miami, llevando nuestras raíces a cada escenario.</p>
       </Reveal>
 
-      <Reveal delay={120} className="relative mt-14 min-h-[350px] lg:mt-0 lg:min-h-[640px]">
+      <Reveal delay={120} className="hero-portrait relative mt-14 min-h-[350px] lg:mt-0 lg:min-h-[640px]">
         <div className="hero-harp-stage absolute left-1/2 top-1/2 aspect-square w-[min(94vw,580px)] -translate-x-1/2 -translate-y-1/2">
           <div className={`hero-harp-halo ${musicPlaying ? 'is-playing' : ''}`} aria-hidden="true" />
           <div ref={orbitRef} className="pointer-events-none absolute inset-[1.5%] rounded-full border border-gold/40 transition-transform duration-500 ease-out" />

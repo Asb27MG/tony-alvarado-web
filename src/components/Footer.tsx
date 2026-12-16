@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { siteData } from '../data/site'
 import { SocialIcon } from './SocialIcon'
 
@@ -5,11 +6,11 @@ export function Footer() {
   return (
     <footer className="grid grid-cols-1 gap-10 border-t border-line bg-cream px-6 pb-7 pt-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_.65fr_.8fr_1fr] lg:px-[7vw]">
       <div>
-        <img src="/assets/images/logo-tony-alvarado.png" alt="Tony Alvarado" className="h-16 w-48 object-contain object-left" />
+        <Logo className="h-16 w-48 object-contain object-left" />
         <p className="mt-3 max-w-sm text-[10px] leading-5 text-muted">Arpista, arreglista, productor y docente venezolano. Desde Miami, compartiendo las raíces del llano con el mundo.</p>
       </div>
 
-      <FooterColumn title="Secciones" links={[["Presentación", "#inicio"], ["Mi historia", "#biografia"], ["Repertorio", "#repertorio"], ["Eventos", "#conciertos"], ["Reconocimientos", "#reconocimientos"]]} />
+      <FooterColumn title="Secciones" links={[["Presentación", "#inicio"], ["Mi historia", "#biografia"], ["Repertorio", "#repertorio"], ["Eventos", "#conciertos"], ["Reconocimientos", "#reconocimientos"], ["Prensa", "#prensa"]]} />
       <div>
         <h3 className="mb-4 text-[9px] font-semibold uppercase tracking-[0.1em] text-gold-dark">Escúchame y acompáñame</h3>
         <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-1">
@@ -24,7 +25,7 @@ export function Footer() {
 
       <div>
         <h3 className="mb-4 text-[9px] font-semibold uppercase tracking-[0.1em] text-gold-dark">Hablemos de tu evento</h3>
-        <p className="mb-4 text-[10px] leading-6 text-muted">Cada ocasión merece una música especial. Contame qué estás imaginando.</p>
+        <p className="mb-4 text-[10px] leading-6 text-muted">Cada ocasión merece una música especial. Cuéntame qué estás imaginando.</p>
         <a href={`https://wa.me/${siteData.contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex border border-gold bg-gold px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:bg-transparent">Escribir por WhatsApp ↗</a>
         <a href={`mailto:${siteData.contact.email}`} className="mt-3 block text-[10px] text-gold-dark hover:underline">{siteData.contact.email}</a>
       </div>

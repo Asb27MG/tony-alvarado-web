@@ -1,3 +1,4 @@
+import { Press } from './components/Press'
 import { Biography } from './components/Biography'
 import { Concerts } from './components/Concerts'
 import { Contact } from './components/Contact'
@@ -21,6 +22,7 @@ function App() {
         <Multimedia />
         <Gallery />
         <Testimonials />
+        <Press />
         <Contact />
       </main>
       <Footer />

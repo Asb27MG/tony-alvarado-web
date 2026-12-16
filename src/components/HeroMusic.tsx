@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
 const VIDEO_ID = '1YHhIWvxJe4'
@@ -218,7 +219,7 @@ export function HeroMusic({ heroRef, onPlaybackChange }: HeroMusicProps) {
 
   const statusText: Record<Status, string> = {
     loading: 'Preparando la música…',
-    ready: 'Tocá el círculo para escuchar.',
+    ready: 'Toca el círculo para escuchar.',
     playing: 'Reproduciendo Clásicos en Tres Tiempos.',
     paused: 'Música pausada.',
     outside: 'Música pausada al salir de la presentación.',
@@ -242,7 +243,7 @@ export function HeroMusic({ heroRef, onPlaybackChange }: HeroMusicProps) {
         aria-pressed={playing}
         title={statusText[status]}
       >
-        <span className="hero-audio-control-icon" aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+        <span className="hero-audio-control-icon" aria-hidden="true"><Icon name={playing ? 'pause' : 'play'} /></span>
         {playing ? 'Pausar arpa' : 'Escuchar arpa'}
       </button>
       <span className="sr-only" role="status" aria-live="polite">{statusText[status]}</span>
@@ -253,7 +254,7 @@ export function HeroMusic({ heroRef, onPlaybackChange }: HeroMusicProps) {
           rel="noopener noreferrer"
           className="hero-audio-fallback"
         >
-          Abrir canción en YouTube ↗
+          Abrir canción en YouTube
         </a>
       )}
     </>

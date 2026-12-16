@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { useEffect, useState } from 'react'
 
 const navItems = [
@@ -6,6 +7,7 @@ const navItems = [
   ['Repertorio', '#repertorio'],
   ['Eventos', '#conciertos'],
   ['Galería', '#galeria'],
+  ['Prensa', '#prensa'],
   ['Contacto', '#contacto'],
 ] as const
 
@@ -28,7 +30,7 @@ export function Header() {
         const current = entries.find((entry) => entry.isIntersecting)
         if (current) setActive(`#${current.target.id}`)
       },
-      { threshold: 0.25, rootMargin: '-30% 0px -60% 0px' },
+      { threshold: 0, rootMargin: '-30% 0px -60% 0px' },
     )
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
@@ -41,16 +43,29 @@ export function Header() {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const desktop = window.matchMedia('(min-width: 80rem)')
+    const close = () => setMenuOpen(false)
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    desktop.addEventListener('change', close)
+    document.addEventListener('keydown', escape)
+    return () => {
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [menuOpen])
+
   return (
     <header
       id="top"
-      className={`fixed inset-x-0 top-0 z-50 grid h-[78px] grid-cols-[1fr_auto] items-center lg:grid-cols-[190px_1fr_150px] border-b px-7 transition-all duration-300 lg:px-12 ${scrolled ? 'border-line bg-cream/95 shadow-[0_6px_22px_rgba(38,31,22,0.06)] backdrop-blur-xl' : 'border-transparent bg-cream/80 backdrop-blur-md'}`}
+      className={`fixed inset-x-0 top-0 z-50 grid h-[78px] grid-cols-[1fr_auto] items-center xl:grid-cols-[190px_1fr_150px] border-b px-7 transition-all duration-300 xl:px-12 ${scrolled ? 'border-line bg-cream/95 shadow-[0_6px_22px_rgba(38,31,22,0.06)] backdrop-blur-xl' : 'border-transparent bg-cream/80 backdrop-blur-md'}`}
     >
-      <a href="#inicio" className="block w-[168px]" aria-label="Tony Alvarado - Inicio">
-        <img src="/assets/images/logo-tony-alvarado.png" alt="Tony Alvarado" className="h-14 w-full object-contain object-left" />
+      <a href="#inicio" onClick={() => setMenuOpen(false)} className="block w-[168px]" aria-label="Tony Alvarado - Inicio">
+        <Logo className="h-14 w-full object-contain object-left" />
       </a>
 
-      <nav className="hidden items-center justify-center gap-7 lg:flex" aria-label="Navegación principal">
+      <nav className="hidden items-center justify-center gap-3 xl:gap-7 xl:flex whitespace-nowrap" aria-label="Navegación principal">
         {navItems.map(([label, href]) => (
           <a
             key={href}
@@ -62,13 +77,13 @@ export function Header() {
         ))}
       </nav>
 
-      <a href="#contacto" className="hidden justify-self-end border border-gold bg-gold px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:bg-transparent lg:inline-flex">
+      <a href="#contacto" className="hidden justify-self-end border border-gold bg-gold px-4 py-3 text-[9px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:bg-transparent xl:inline-flex">
         Contrataciones
       </a>
 
       <button
         type="button"
-        className="relative ml-auto h-11 w-11 lg:hidden"
+        className="relative ml-auto h-11 w-11 xl:hidden"
         aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((value) => !value)}
@@ -77,7 +92,7 @@ export function Header() {
         <span className={`absolute left-2 top-[25px] h-px w-7 bg-ink transition ${menuOpen ? '-translate-y-[4px] -rotate-45' : ''}`} />
       </button>
 
-      <div className={`fixed inset-x-0 top-[78px] z-40 flex h-[calc(100vh-78px)] flex-col items-center justify-center gap-7 bg-cream/98 transition-transform duration-300 lg:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div inert={!menuOpen} className={`fixed inset-x-0 top-[78px] z-40 flex h-[calc(100dvh-78px)] overflow-y-auto py-6 flex-col items-center justify-center-safe gap-5 bg-cream/98 transition-transform duration-300 xl:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         {navItems.map(([label, href]) => (
           <a key={href} href={href} className="font-serif text-3xl text-ink" onClick={() => setMenuOpen(false)}>
             {label}

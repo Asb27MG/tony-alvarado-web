@@ -1,8 +1,10 @@
+import { performances } from '../data/photos'
 import { useEffect, useState } from 'react'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
 type GalleryItem = {
+  caption?: string
   src: string
   alt: string
   className?: string
@@ -78,6 +80,32 @@ export function Gallery() {
         title="Galería de Tony Alvarado"
         description="Retratos y momentos reales sobre el escenario, siempre acompañado por el sonido del arpa."
       />
+      <div className="mx-auto mb-9 grid max-w-7xl gap-6 md:grid-cols-3">
+        {performances.map(({ title, place, date, photos }) => (
+          <Reveal key={date}>
+            <figure className="border-t border-gold pt-4">
+              {photos.length > 0 && (
+                <div className="mb-4 grid grid-cols-2 gap-2">
+                  {photos.map((src, index) => {
+                    const alt = `${title}. ${place} ${date}`
+                    return (
+                      <button key={src} type="button" className="group aspect-[3/2] overflow-hidden first:col-span-2"
+                        aria-label={`Ampliar fotografía ${index + 1}. ${alt}`} onClick={() => setSelected({ src, alt, caption: alt })}>
+                        <img src={src} alt={alt} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              <figcaption>
+                <h3 className="font-serif text-2xl font-medium">{title}</h3>
+                <p className="mt-2 text-xs leading-6 text-muted">{place}</p>
+                <p className="mt-1 text-xs leading-5 text-gold-dark">{date}</p>
+              </figcaption>
+            </figure>
+          </Reveal>
+        ))}
+      </div>
       <Reveal className="mx-auto grid max-w-7xl auto-rows-[230px] grid-cols-1 gap-3 sm:grid-cols-2 md:auto-rows-[280px] md:grid-cols-3">
         {gallery.map((item) => (
           <button
@@ -109,7 +137,10 @@ export function Gallery() {
           onMouseDown={(event) => { if (event.currentTarget === event.target) setSelected(null) }}
         >
           <button type="button" onClick={() => setSelected(null)} className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-black/30 text-2xl text-white" aria-label="Cerrar imagen">×</button>
-          <img src={selected.src} alt={selected.alt} className="max-h-[86vh] max-w-[94vw] object-contain shadow-2xl" />
+          <figure className="max-h-[85dvh] overflow-auto text-center">
+            <img src={selected.src} alt={selected.alt} className="mx-auto max-h-[70dvh] max-w-[86vw] object-contain shadow-2xl" />
+            {selected.caption && <figcaption className="mx-auto mt-4 max-w-xl text-sm text-white">{selected.caption}</figcaption>}
+          </figure>
         </div>
       )}
     </section>
