@@ -1,9 +1,9 @@
 import nodemailer from 'nodemailer'
 import { createHash } from 'node:crypto'
 
+import { validEmail, validateContact } from '../shared/contact.js'
+
 const limits = new Map()
-const types = ['Boda','Ceremonia','Evento privado','Evento corporativo','Recital / concierto','Producción audiovisual','Otro']
-const address = /^[a-z0-9._%+~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function limited(ip) {
   const now = Date.now()
@@ -62,28 +62,28 @@ export async function contact(req, res, env) {
     res.setHeader('Allow','POST')
     return reply(405,'Método no permitido.')
   }
+  if (req.headers.origin) {
+    try {
+      const origin = new URL(req.headers.origin)
+      if (origin.host !== req.headers.host || (env.VERCEL && origin.protocol !== 'https:')) return reply(403,'Origen no permitido.')
+    } catch { return reply(403,'Origen no permitido.') }
+  }
   if (req.headers['sec-fetch-site']==='cross-site') return reply(403,'Origen no permitido.')
   if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') return reply(415,'Formato no válido.')
   if (+req.headers['content-length'] > 16384) return reply(413,'Reduce el tamaño de tu mensaje.')
   let data
   try { data = await readData(req) } catch { return reply(400,'Mensaje no válido.') }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return reply(400,'Mensaje no válido.')
-  if (data.empresa_web) return reply(400,'No se pudo procesar el formulario.')
-  const values = {}
-  for (const [key,max] of Object.entries({nombre:100,email:254,tipo:60,telefono:32,ciudad:120,fecha:10,detalle:2500})) {
-    const value = data[key] ?? ''
-    if (typeof value !== 'string' || value.length>max || (key!=='detalle' && /[\r\n]/.test(value))) return reply(400,'Revisa los campos de la consulta.')
-    values[key] = value.trim()
-  }
+  if (Buffer.byteLength(JSON.stringify(data) ?? '') > 16384) return reply(413,'Reduce el tamaño de tu mensaje.')
+  const result = validateContact(data)
+  if (result.error) return reply(400,result.error)
+  const {values} = result
   const {nombre,email,tipo,telefono,ciudad,fecha,detalle} = values
-  if (nombre.length<2 || !address.test(email) || !types.includes(tipo) || (telefono && !/^[+0-9(). -]{5,32}$/.test(telefono))) return reply(400,'Revisa tu nombre, correo, teléfono y tipo de presentación.')
-  if (fecha && (!/^\d{4}-\d\d-\d\d$/.test(fecha) || !Number.isFinite(Date.parse(fecha)) || new Date(fecha).toISOString().slice(0,10)!==fecha)) return reply(400,'Revisa la fecha estimada.')
   const key = env.GMAIL_APP_PASSWORD?.replace(/\s/g, '')
   const sender = env.GMAIL_USER?.trim()
   const target = !env.VERCEL && env.CONTACT_TEST_TO !== undefined
     ? env.CONTACT_TEST_TO.trim()
     : 'arpatony@gmail.com'
-  if (key?.length !== 16 || !address.test(sender || '') || !address.test(target)) return reply(503,'El correo aún no está disponible. Puedes enviar tu consulta por WhatsApp.')
+  if (key?.length !== 16 || !validEmail(sender || '') || !validEmail(target)) return reply(503,'El correo aún no está disponible. Puedes enviar tu consulta por WhatsApp.')
   const ip = env.VERCEL ? String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0] : req.socket?.remoteAddress
   if (limited(ip || 'local')) return reply(429,'Espera unos minutos antes de intentarlo otra vez.')
   const when = fecha ? fecha.split('-').reverse().join('/') : 'Por coordinar'

@@ -363,3 +363,13 @@ main h3 { font-size: clamp(1.35rem, 1.9vw, 1.72rem); }
   #root #inicio .hero-copy h1 + p { text-wrap: pretty; }
   #root #trayectoria article p { line-height: 1.6; }
 }
+
+#contacto .contact-hint, #contacto .contact-error {
+  font: 500 12px/1.45 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+  color: #625747;
+}
+#contacto .contact-error { color: #902e27; }
+#contacto [aria-invalid="true"] { border-color: #a23c31; }
+#contacto fieldset > .grid { align-items: start; }

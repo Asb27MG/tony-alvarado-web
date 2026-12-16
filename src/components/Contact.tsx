@@ -1,3 +1,4 @@
+import { cleanInput, eventTypes, fieldError, validateContact } from '../../shared/contact.js'
 import { Icon } from './Icon'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { siteData } from '../data/site'
@@ -10,11 +11,70 @@ export function Contact() {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
+  const [errors, setErrors] = useState<Record<string,string>>({})
+  function validateField(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, show: boolean) {
+    const message = fieldError(el.name, el.value)
+    el.setCustomValidity(message)
+    if (show || errors[el.name]) setErrors(prev => ({...prev,[el.name]:message}))
+  }
+
+  function filter(el: HTMLInputElement) {
+    const start = el.selectionStart
+    const original = el.value
+    const clean = cleanInput(el.name, original)
+    if (original !== clean) {
+      el.value = clean
+      if (start !== null) {
+        const caret = cleanInput(el.name,original.slice(0,start)).length
+        el.setSelectionRange(caret,caret)
+      }
+    }
+    validateField(el,false)
+  }
+
+  function bind(name: string) {
+    return {
+      name,
+      'aria-invalid': Boolean(errors[name]),
+      'aria-describedby': errors[name] ? 'error-' + name : undefined,
+      onBlur: (e: React.FocusEvent<HTMLInputElement>) => validateField(e.currentTarget,true),
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!(e.nativeEvent as InputEvent).isComposing) filter(e.currentTarget)
+      },
+      onCompositionEnd: (e: React.CompositionEvent<HTMLInputElement>) => filter(e.currentTarget),
+      onPaste: (e: React.ClipboardEvent<HTMLInputElement>) => {
+        if (name !== 'telefono') return
+        e.preventDefault()
+        const input = e.currentTarget
+        const digits = cleanInput(name, e.clipboardData.getData('text'))
+        if (!digits) return
+        if (digits.length + input.value.length - ((input.selectionEnd ?? 0) - (input.selectionStart ?? 0)) > 15) {
+          const message = 'El número pegado tiene más de 15 dígitos. Revisa el código de país.'
+          input.setCustomValidity(message)
+          setErrors(prev => ({...prev,telefono:message}))
+          return
+        }
+        input.setRangeText(digits,input.selectionStart ?? 0,input.selectionEnd ?? 0,'end')
+        filter(input)
+      },
+    }
+  }
+  function errorFor(name: string) {
+    return errors[name] && <span className="contact-error" id={'error-' + name} role="alert">{errors[name]}</span>
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     if (busy || !form.reportValidity()) return
     const data = new FormData(form)
+    const result = validateContact(Object.fromEntries(data))
+    if ('error' in result) {
+      setFailed(true)
+      setStatus(result.error)
+      if (result.field) (form.elements.namedItem(result.field) as HTMLElement | null)?.focus()
+      return
+    }
     if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'whatsapp') {
       const fields = ['nombre', 'email', 'telefono', 'ciudad', 'tipo', 'fecha', 'detalle']
       const labels = ['Nombre', 'Correo', 'Teléfono', 'Ciudad y país', 'Presentación', 'Fecha estimada', 'Detalles']
@@ -44,6 +104,7 @@ export function Contact() {
         return
       }
       form.reset()
+      setErrors({})
       setStatus(result.message)
     } catch {
       setFailed(true)
@@ -106,23 +167,26 @@ export function Contact() {
       </Reveal>
 
       <Reveal delay={120}>
-        <form action="/api/contacto" method="post" onSubmit={handleSubmit} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
+        <form action="/api/contacto" method="post" onSubmit={handleSubmit} onInvalid={e => {
+          const el = e.target as HTMLInputElement
+          setErrors(prev => ({...prev,[el.name]:fieldError(el.name,el.value) || el.validationMessage}))
+        }} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
           <fieldset disabled={busy} className="min-w-0">
           <legend className="sr-only">Consulta de contratación</legend>
           <input type="text" name="empresa_web" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            <Field label="Nombre completo"><input type="text" name="nombre" minLength={2} maxLength={100} placeholder="Tu nombre" autoComplete="name" required className="field-control" /></Field>
-            <Field label="Email de contacto"><input type="email" name="email" maxLength={254} placeholder="nombre@correo.com" autoComplete="email" required className="field-control" /></Field>
-            <Field label="Teléfono (opcional)"><input type="tel" name="telefono" autoComplete="tel" placeholder="+1 305 000 0000" maxLength={32} className="field-control" /></Field>
-            <Field label="Ciudad y país (opcional)"><input name="ciudad" placeholder="Miami, Estados Unidos" maxLength={120} className="field-control" /></Field>
+            <Field label="Nombre completo"><input type="text" {...bind('nombre')} minLength={2} maxLength={100} placeholder="Tu nombre" autoComplete="name" required className="field-control" />{errorFor('nombre')}</Field>
+            <Field label="Email de contacto"><input type="email" {...bind('email')} autoCapitalize="none" spellCheck={false} maxLength={254} placeholder="nombre@correo.com" autoComplete="email" required className="field-control" />{errorFor('email')}</Field>
+            <Field label="Teléfono (opcional)"><input type="tel" {...bind('telefono')} autoComplete="tel" inputMode="numeric" pattern="[0-9]{7,15}" minLength={7} maxLength={15} placeholder="13050000000" className="field-control" /><span className="contact-hint">De 7 a 15 dígitos, incluido el código de país.</span>{errorFor('telefono')}</Field>
+            <Field label="Ciudad y país (opcional)"><input {...bind('ciudad')} placeholder="Miami, Estados Unidos" maxLength={120} className="field-control" />{errorFor('ciudad')}</Field>
             <Field label="Tipo de presentación">
               <select name="tipo" className="field-control">
-                <option>Boda</option><option>Ceremonia</option><option>Evento privado</option><option>Evento corporativo</option><option>Recital / concierto</option><option>Producción audiovisual</option><option>Otro</option>
+                {eventTypes.map(type => <option key={type}>{type}</option>)}
               </select>
             </Field>
-            <Field label="Fecha estimada"><input type="date" name="fecha" className="field-control" /></Field>
+            <Field label="Fecha estimada"><input type="date" name="fecha" onChange={e => validateField(e.currentTarget,false)} className="field-control" />{errorFor('fecha')}</Field>
           </div>
-          <Field label="Detalles de la contratación"><textarea name="detalle" maxLength={2500} rows={5} placeholder="Cuéntame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" /></Field>
+          <Field label="Detalles de la contratación"><textarea name="detalle" onChange={e => validateField(e.currentTarget, false)} onBlur={e => validateField(e.currentTarget, true)} aria-invalid={Boolean(errors.detalle)} aria-describedby={errors.detalle ? 'error-detalle' : undefined} maxLength={2500} rows={5} placeholder="Cuéntame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" />{errorFor('detalle')}</Field>
           <button type="submit" value="email" className="flex w-full items-center justify-center gap-3 border border-gold bg-gold px-4 py-3 font-semibold uppercase tracking-widest text-ink transition hover:bg-transparent disabled:opacity-60">
             <Icon name="mail" /> {busy ? 'Enviando…' : 'Enviar consulta por correo'}
           </button>
