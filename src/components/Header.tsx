@@ -1,3 +1,4 @@
+import { MusicMenu } from './MusicMenu'
 import { Logo } from './Logo'
 import { useEffect, useState } from 'react'
 
@@ -45,12 +46,15 @@ export function Header() {
 
   useEffect(() => {
     if (!menuOpen) return
+    const content = document.querySelectorAll<HTMLElement>('#root > div > :is(main,footer)')
+    content.forEach(node => { node.inert = true })
     const desktop = window.matchMedia('(min-width: 80rem)')
     const close = () => setMenuOpen(false)
     const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     desktop.addEventListener('change', close)
     document.addEventListener('keydown', escape)
     return () => {
+      content.forEach(node => { node.inert = false })
       desktop.removeEventListener('change', close)
       document.removeEventListener('keydown', escape)
     }
@@ -58,7 +62,7 @@ export function Header() {
 
   return (
     <header
-      id="top"
+      id="top" data-open={menuOpen}
       className={`fixed inset-x-0 top-0 z-50 grid h-[78px] grid-cols-[1fr_auto] items-center xl:grid-cols-[190px_1fr_150px] border-b px-7 transition-all duration-300 xl:px-12 ${scrolled ? 'border-line bg-cream/95 shadow-[0_6px_22px_rgba(38,31,22,0.06)] backdrop-blur-xl' : 'border-transparent bg-cream/80 backdrop-blur-md'}`}
     >
       <a href="#inicio" onClick={() => setMenuOpen(false)} className="block w-[168px]" aria-label="Tony Alvarado - Inicio">
@@ -85,23 +89,14 @@ export function Header() {
         type="button"
         className="relative ml-auto h-11 w-11 xl:hidden"
         aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-        aria-expanded={menuOpen}
+        aria-expanded={menuOpen} aria-controls={menuOpen ? 'music-menu' : undefined}
         onClick={() => setMenuOpen((value) => !value)}
       >
         <span className={`absolute left-2 top-[17px] h-px w-7 bg-ink transition ${menuOpen ? 'translate-y-[4px] rotate-45' : ''}`} />
         <span className={`absolute left-2 top-[25px] h-px w-7 bg-ink transition ${menuOpen ? '-translate-y-[4px] -rotate-45' : ''}`} />
       </button>
 
-      <div inert={!menuOpen} className={`fixed inset-x-0 top-[78px] z-40 flex h-[calc(100dvh-78px)] overflow-y-auto py-6 flex-col items-center justify-center-safe gap-5 bg-cream/98 transition-transform duration-300 xl:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-        {navItems.map(([label, href]) => (
-          <a key={href} href={href} className="font-serif text-3xl text-ink" onClick={() => setMenuOpen(false)}>
-            {label}
-          </a>
-        ))}
-        <a href="#contacto" className="mt-3 border border-gold bg-gold px-6 py-3 text-xs font-semibold uppercase tracking-widest" onClick={() => setMenuOpen(false)}>
-          Contrataciones
-        </a>
-      </div>
+      {menuOpen && <MusicMenu items={navItems} active={active} close={() => setMenuOpen(false)} />}
     </header>
   )
 }

@@ -1,0 +1,61 @@
+#top[data-open="true"] { background: var(--color-cream); border-color: var(--color-line); transition:none; }
+.music-panel {
+  position:fixed; top:100%; inset-inline:0;
+  height:calc(100vh - 78px); height:calc(100dvh - 78px);
+  overflow-y:auto; overscroll-behavior:contain; display:flex;
+  background:radial-gradient(ellipse at 100% 0%,#faf5e7,transparent 57%),var(--color-cream);
+  padding: 20px 8vw max(24px,env(safe-area-inset-bottom));
+}
+#music-menu { margin:auto; width:min(100%,480px); animation:menu-rise .23s ease-out both; }
+#music-menu a {
+  display:flex; align-items:center; justify-content:space-between;
+  min-height:clamp(48px,8.8dvh,78px); border-bottom:1px solid var(--color-line);
+  font:500 clamp(22px,min(7.4vw,3.9dvh),35px)/1.2 var(--font-serif);
+  letter-spacing:-.025em; color:var(--color-ink); touch-action:manipulation;
+  transition:color .1s; -webkit-tap-highlight-color:transparent;
+}
+#music-menu a:first-child { border-top:1px solid var(--color-line); }
+#music-menu a:is([aria-current],:focus-visible,:active,.is-struck) { color:var(--color-gold-dark); }
+.strings { display:flex; position:relative; height:36px; gap:3px; align-items:center; color:#aa8021; }
+.strings i { display:block; width:2px; background:currentColor; border-radius:4px; opacity:.54; transform:scaleY(.64); }
+.strings svg { position:absolute; width:17px; left:48%; opacity:0; pointer-events:none; }
+#music-menu a[aria-current] i { transform:none; opacity:1; }
+#music-menu a:is(.is-struck,:focus-visible) i { animation:pluck .32s ease-out both; }
+#music-menu .is-struck svg { animation:note-lift .31s ease-out both; }
+#music-menu .is-struck > span:first-child { transform:translateX(5px); transition:transform .18s; }
+#music-menu a.booking {
+  margin-top:clamp(20px,4dvh,40px); min-height:52px; padding:0 6%; background:var(--color-gold);
+  font:600 11px/1.4 var(--font-sans); text-transform:uppercase; letter-spacing:.12em; border:0; color:var(--color-ink);
+}
+.booking .strings { color:#483507; }
+@media (hover:hover) {
+  #music-menu a:not(.booking):hover { color:var(--color-gold-dark); }
+  #music-menu a:hover:not(.is-struck) i { animation:preview-wave .56s ease-in-out infinite alternate; }
+}
+@media (max-width:639px) {
+  .music-panel { height:calc(100vh - 66px); height:calc(100dvh - 66px); }
+}
+@media (min-width:640px) and (max-height:540px) {
+  #music-menu { width:min(100%,760px); display:grid; grid-template-columns:1fr 1fr; gap:0 7%; }
+  #music-menu a:first-child { border-top:0; }
+  #music-menu a.booking { margin-top:6px; min-height:44px; }
+}
+@media (max-width:360px) { .strings { gap:2px; } }
+@media (prefers-reduced-motion:reduce) {
+  #music-menu,#music-menu * { animation:none!important; transition:none!important; }
+}
+@keyframes menu-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes pluck {
+  0% { transform:scaleY(.45); opacity:.6; }
+  24% { transform:scaleY(1.65) skewX(-7deg); opacity:1; }
+  48% { transform:scaleY(.47) skewX(6deg); opacity:1; }
+  73% { transform:scaleY(1.2) skewX(-3deg); opacity:1; }
+  100% { transform:scaleY(.9); opacity:1; }
+}
+@keyframes preview-wave { from { transform:scaleY(.45) } to { transform:scaleY(1.18); opacity:1 } }
+@keyframes note-lift {
+  0% { transform:translate(-5px,-6px) scale(.6); opacity:0; }
+  35% { opacity:1; }
+  70% { opacity:1; }
+  100% { transform:translate(9px,-37px) rotate(16deg); opacity:0; }
+}

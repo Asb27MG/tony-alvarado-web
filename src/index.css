@@ -200,14 +200,11 @@ main p { text-wrap: pretty; }
 .hero-audio-control { min-height: 44px; }
 .hero-audio-control-icon svg { color: #eccd71; }
 #top button { touch-action: manipulation; }
-#top > div.fixed { padding-bottom: max(24px,env(safe-area-inset-bottom)); }
-#top > div.fixed a { display: grid; place-items: center; min-height: 44px; }
 #contacto form button { min-height: 48px; }
 #conciertos article a, #repertorio article button { align-items:center; min-height:44px; }
 @media (max-width: 79.999rem) {
   .field-control { font-size: 16px; }
   #top { padding-inline: clamp(16px,5vw,48px); }
-  #top > div.fixed { gap: clamp(4px,1.7dvh,20px); }
 }
 @media (max-width: 63.999rem) {
   #inicio { min-height: auto; padding: 100px 6vw 54px; gap: 26px; grid-template-columns: minmax(0,1fr); }
@@ -237,7 +234,6 @@ main p { text-wrap: pretty; }
   html { scroll-padding-top: 66px; }
   #top { height: 66px; }
   #top > a:first-child { width: min(45vw,154px); }
-  #top > div.fixed { top:66px; height:calc(100dvh - 66px); }
   #inicio { padding-top: 84px; gap: 21px; }
   .hero-copy > div { display:grid; grid-template-columns:minmax(0,1fr); max-width: 340px; margin-inline:auto; }
   .hero-copy > div a { min-width:0; padding-inline: 10px; }
@@ -358,10 +354,9 @@ main h3 { font-size: clamp(1.35rem, 1.9vw, 1.72rem); }
 #root #galeria figcaption p:last-child { font-style: italic; }
 #root > div > footer :is(a:not(.uppercase),span), #contacto form p, #contacto small { font-size: .78rem; line-height: 1.55; }
 #root > div > footer { overflow-wrap: anywhere; }
-#top nav a, #contacto form label, main a.uppercase, main button.uppercase, #top > a.uppercase {
+#top > nav a, #contacto form label, main a.uppercase, main button.uppercase, #top > a.uppercase {
   font-size: .6875rem; font-weight: 600; line-height: 1.5;
 }
-#top > div.fixed a:not(.uppercase) { font-size: clamp(1.45rem, 4vh, 2rem); }
 #contacto .field-control { font: 450 1rem/1.5 var(--font-sans); }
 #root #inicio .hero-copy > p:last-child { font-size: .9rem; }
 @media (max-width: 40rem) {
