@@ -7,29 +7,51 @@ import { SocialIcon } from './SocialIcon'
 export function Contact() {
   const [status, setStatus] = useState('')
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    if (!form.reportValidity()) return
+    if (busy || !form.reportValidity()) return
     const data = new FormData(form)
-    const get = (key: string) => String(data.get(key) ?? '').trim()
-    const lines = [
-      'Hola, quisiera consultar una presentación con Tony Alvarado.',
-      '',
-      `Nombre: ${get('nombre')}`,
-      `Correo: ${get('email')}`,
-      `Tipo de evento: ${get('tipo')}`,
-      `Fecha estimada: ${get('fecha') || 'Por coordinar'}`,
-      `Detalles: ${get('detalle') || 'A conversar'}`,
-    ]
-    const url = `https://wa.me/${siteData.contact.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`
-    const windowRef = window.open(url, '_blank')
-    if (windowRef) {
-      windowRef.opener = null
-    } else {
-      window.location.href = url
+    if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'whatsapp') {
+      const fields = ['nombre', 'email', 'telefono', 'ciudad', 'tipo', 'fecha', 'detalle']
+      const labels = ['Nombre', 'Correo', 'Teléfono', 'Ciudad y país', 'Presentación', 'Fecha estimada', 'Detalles']
+      const lines = fields.map((field, index) => data.get(field) ? labels[index] + ': ' + data.get(field) : '').filter(Boolean)
+      const text = ['Hola, quisiera consultar una presentación con Tony Alvarado.', ...lines].join('\n')
+      window.open('https://wa.me/' + siteData.contact.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer')
+      setFailed(false)
+      setStatus('Confirma el envío en WhatsApp para completar la consulta.')
+      return
     }
-    setStatus('Se preparó tu consulta. Confirma el envío del mensaje en WhatsApp para completar la solicitud.')
+    setBusy(true)
+    setFailed(false)
+    setStatus('Enviando tu consulta…')
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 20000)
+    try {
+      const response = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(data)),
+        signal: controller.signal,
+      })
+      const result = await response.json()
+      if (!response.ok || !result.ok) {
+        setFailed(true)
+        setStatus(result.message || 'No se pudo enviar el correo. Inténtalo de nuevo o usa WhatsApp.')
+        return
+      }
+      form.reset()
+      setStatus(result.message)
+    } catch {
+      setFailed(true)
+      setStatus('No pudimos confirmar el envío. Tus datos siguen aquí. Inténtalo de nuevo o usa WhatsApp.')
+    } finally {
+      window.clearTimeout(timeout)
+      setBusy(false)
+    }
   }
 
   return (
@@ -84,10 +106,15 @@ export function Contact() {
       </Reveal>
 
       <Reveal delay={120}>
-        <form method="post" onSubmit={handleSubmit} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
+        <form action="/api/contacto" method="post" onSubmit={handleSubmit} className="border border-[#e5dccb] bg-warm p-6 sm:p-10">
+          <fieldset disabled={busy} className="min-w-0">
+          <legend className="sr-only">Consulta de contratación</legend>
+          <input type="text" name="empresa_web" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            <Field label="Nombre completo"><input type="text" name="nombre" placeholder="Tu nombre" autoComplete="name" required className="field-control" /></Field>
-            <Field label="Email de contacto"><input type="email" name="email" placeholder="nombre@correo.com" autoComplete="email" required className="field-control" /></Field>
+            <Field label="Nombre completo"><input type="text" name="nombre" minLength={2} maxLength={100} placeholder="Tu nombre" autoComplete="name" required className="field-control" /></Field>
+            <Field label="Email de contacto"><input type="email" name="email" maxLength={254} placeholder="nombre@correo.com" autoComplete="email" required className="field-control" /></Field>
+            <Field label="Teléfono (opcional)"><input type="tel" name="telefono" autoComplete="tel" placeholder="+1 305 000 0000" maxLength={32} className="field-control" /></Field>
+            <Field label="Ciudad y país (opcional)"><input name="ciudad" placeholder="Miami, Estados Unidos" maxLength={120} className="field-control" /></Field>
             <Field label="Tipo de presentación">
               <select name="tipo" className="field-control">
                 <option>Boda</option><option>Ceremonia</option><option>Evento privado</option><option>Evento corporativo</option><option>Recital / concierto</option><option>Producción audiovisual</option><option>Otro</option>
@@ -95,10 +122,14 @@ export function Contact() {
             </Field>
             <Field label="Fecha estimada"><input type="date" name="fecha" className="field-control" /></Field>
           </div>
-          <Field label="Detalles de la contratación"><textarea name="detalle" rows={5} placeholder="Cuéntame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" /></Field>
-          <button type="submit" className="mt-1 w-full border border-gold bg-gold px-5 py-3.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:bg-transparent">Enviar consulta por WhatsApp ↗</button>
-          <p className="mt-3 min-h-6 text-[10px] leading-5 text-muted">Se abrirá WhatsApp con tu mensaje preparado. El envío se confirma allí.</p>
-          <p className="min-h-6 text-[10px] leading-5 text-gold-dark" role="status" aria-live="polite">{status}</p>
+          <Field label="Detalles de la contratación"><textarea name="detalle" maxLength={2500} rows={5} placeholder="Cuéntame sobre el evento, ciudad, horario y requerimientos..." className="field-control min-h-32 resize-y" /></Field>
+          <button type="submit" value="email" className="flex w-full items-center justify-center gap-3 border border-gold bg-gold px-4 py-3 font-semibold uppercase tracking-widest text-ink transition hover:bg-transparent disabled:opacity-60">
+            <Icon name="mail" /> {busy ? 'Enviando…' : 'Enviar consulta por correo'}
+          </button>
+          <button type="submit" value="whatsapp" className="mt-3 w-full border border-gold px-4 py-3 font-semibold uppercase tracking-widest text-gold-dark transition hover:bg-white disabled:opacity-60">Enviar por WhatsApp</button>
+          </fieldset>
+          <p className={failed ? 'mt-4 text-red-800' : 'mt-4 text-gold-dark'} role="status" aria-live="polite">{status}</p>
+          <p className="mt-3 text-muted">Usaré tus datos para responder a tu consulta. El envío no reserva una fecha.</p>
         </form>
       </Reveal>
     </section>

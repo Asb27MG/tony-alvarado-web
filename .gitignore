@@ -6,3 +6,8 @@ dist
 
 *.tsbuildinfo
 .render-tmp/
+
+.env
+.env.*
+!.env.example
+.vercel/

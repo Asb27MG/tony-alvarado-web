@@ -1,3 +1,5 @@
+> Actualización de contacto. Consulta RESEND.md para configurar el formulario de correo y PUBLICAR.md para el despliegue.
+
 # Tony Alvarado — sitio React actualizado
 
 Sitio web con el diseño original (React + TypeScript + Vite + Tailwind), adaptado a la historia del arpista Tony Alvarado recibida el 18 de octubre de 2026.
